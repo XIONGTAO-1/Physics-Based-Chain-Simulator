@@ -2,14 +2,25 @@
 
 ## Project Idea
 
-For my project I am going to develop a Dynamic Ribbon Solver tool for Maya using Python.
+My project is to create a **Physics-Based Chain Simulator**.
 
-The goal of this tool is to procedurally simulate complex secondary motion, such as follow-through and overlapping action, 
-often seen in chains, tails, hair, or ribbons. Instead of relying on Maya's heavy built-in dynamic systems (like nHair or nCloth), 
-this tool will use a lightweight, iterative, and script-based solver.
+The goal is to simulate complex secondary motion (like tails, ribbons, or hair) in real-time. This is a standalone tool built from the ground up, focusing on the core simulation algorithm.
+
+The system will use a lightweight, iterative solver to calculate the physics. The results will be visualized in real-time using an **OpenGL** viewport
 
 ## What I am going to use
 
+I'll use Python 3 and PyOpenGL for the 2D drawing.
+
+Data: My "ribbon" will just be a Python list of 2D points (x, y).
+
+Core Logic: It's a two-step process on each frame:
+
+Driver: The first point (P0) rotates based on user input.
+
+Solver: I'll loop through the rest of the list. Each point (P1, P2, etc.) will Lerp (linearly interpolate) from its old position towards the new position of the point right before it.
+
+Drawing: I'll use PyOpenGL's GL_LINE_STRIP to simply connect all the points in the list and draw the final chain.
 
 ## Initial problem statement
 
