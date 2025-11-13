@@ -27,6 +27,24 @@ Drawing: I'll use PyOpenGL's GL_LINE_STRIP to simply connect all the points in t
 
 ## Initial Design
 
+Here is the planned file structure for the project:
+
+```
+RibbonSolver/
+├── main.py              # Main entry point of the application
+├── config.py            # Stores configurations, e.g., default ribbon length, default Lerp factor
+|
+├── core/                  # Core solver module (UI-independent)
+│   ├── __init__.py
+│   ├── ribbon_solver.py   # Contains the RibbonSolver class
+│   └── math_utils.py      # Stores core algorithms, like the lerp function
+|
+└── ui/                    # All UI and drawing-related code
+    ├── __init__.py
+    ├── main_window.py     # The main window (PySide2), handles overall layout
+    ├── opengl_widget.py   # The core OpenGL canvas (PyOpenGL)
+    └── controls_widget.py # Panel containing controls like sliders
+```
 
 ## Some Markdown things.
 
