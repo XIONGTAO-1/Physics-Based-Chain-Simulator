@@ -1,0 +1,15 @@
+[project]
+name = "aseassignment25-26-xiongtao-1"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pyside6>=6.10.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.1",
+    "pytest-qt>=4.5.0",
+]
