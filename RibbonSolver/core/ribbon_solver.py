@@ -13,6 +13,9 @@ class RibbonSolver:
         if not self.points:
             return
 
+        # Update the head (driver) position
+        self.points[0] = driver_pos
+
         for i in range(1, self.point_count):
             target_pos = self.points[i - 1]
 

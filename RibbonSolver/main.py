@@ -1,6 +1,10 @@
 #!/usr/bin/env -S uv run --script
 
 import sys
+import os
+# Add project root to sys.path to allow absolute imports
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from PySide6.QtWidgets import QApplication
 
 from ui.main_window import MainWindow
