@@ -1,15 +1,19 @@
+from ncca.ngl import Vec2
 from .math_utils import lerp_2d
 
 
 class RibbonSolver:
 
-    def __init__(self, point_count: int, lerp_factor: float, initial_pos: tuple = (0.0, 0.0)):
+    def __init__(self, point_count: int, lerp_factor: float, initial_pos: Vec2 = None):
+        if initial_pos is None:
+            initial_pos = Vec2(0.0, 0.0)
+        
         print(f"Solver created: point_count={point_count}, lerp_factor={lerp_factor}")
         self.lerp_factor = lerp_factor
         self.point_count = point_count
-        self.points = [initial_pos] * point_count
+        self.points = [Vec2(initial_pos.x, initial_pos.y) for _ in range(point_count)]
 
-    def update(self, driver_pos: tuple):
+    def update(self, driver_pos: Vec2):
         if not self.points:
             return
 
@@ -25,7 +29,7 @@ class RibbonSolver:
 
             self.points[i] = new_pos
 
-    def get_points(self) -> list[tuple]:
+    def get_points(self) -> list[Vec2]:
         return self.points
 
     def set_lerp_factor(self, factor: float):
@@ -43,7 +47,7 @@ class RibbonSolver:
         if count > self.point_count:
             last_pos = self.points[-1]
             diff = count - self.point_count
-            self.points.extend([last_pos] * diff)
+            self.points.extend([Vec2(last_pos.x, last_pos.y) for _ in range(diff)])
         else:
             self.points = self.points[:count]
 

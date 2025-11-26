@@ -40,10 +40,17 @@ RibbonSolver/
 │   └── math_utils.py      # Stores core algorithms, like the lerp function
 |
 └── ui/                    # All UI and drawing-related code
-    ├── __init__.py
-    ├── main_window.py     # The main window (PySide2), handles overall layout
-    ├── opengl_widget.py   # The core OpenGL canvas (PyOpenGL)
-    └── controls_widget.py # Panel containing controls like sliders
+│   ├── __init__.py
+│   ├── main_window.py     # The main window (PySide2), handles overall layout
+│   ├── opengl_widget.py   # The core OpenGL canvas (PyOpenGL)
+│   └── controls_widget.py # Panel containing controls like sliders
+|
+└── tests/
+    ├── test_ui.py
+    ├── test_ribbon_solver.py
+    └── test_math_utils.py
+
+
 ```
 
 ## Some Markdown things.
