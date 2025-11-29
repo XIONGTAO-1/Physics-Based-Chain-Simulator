@@ -10,24 +10,32 @@ The system will use a lightweight, iterative solver to calculate the physics. Th
 
 ## What I am going to use
 
-I'll use Python 3 and PyOpenGL for the 2D drawing.
+**Technology Stack:**
+- Python 3.13
+- PySide6 for the UI framework
+- ncca-ngl library for Vec2 class and graphics utilities
+- pytest for Test-Driven Development (TDD)
 
-Data: My "ribbon" will just be a Python list of 2D points (x, y).
+**Data Structure:** 
 
-Core Logic: It's a two-step process on each frame:
+My "ribbon" is represented as a Python list of `Vec2` objects from ncca-ngl, replacing the original tuple approach for better type safety and cleaner vector operations.
 
-Driver: The first point (P0) rotates based on user input.
+**Core Logic - Two-step process on each frame:**
 
-Solver: I'll loop through the rest of the list. Each point (P1, P2, etc.) will Lerp (linearly interpolate) from its old position towards the new position of the point right before it.
+1. **Driver:** The first point (P0) updates based on user input (mouse position, rotation, etc.)
 
-Drawing: I'll use PyOpenGL's GL_LINE_STRIP to simply connect all the points in the list and draw the final chain.
+2. **Solver:** Loop through the rest of the chain. Each point (P1, P2, etc.) performs linear interpolation (lerp) from its current position towards the position of the point before it, using a configurable lerp factor.
+
+**Drawing:** 
+
+The visualization will use OpenGL rendering through ncca-ngl to draw the chain by connecting all Vec2 points with lines.
 
 ## Initial problem statement
 
 
-## Initial Design
+## Project Structure
 
-Here is the planned file structure for the project:
+Here is the current file structure for the project:
 
 ```
 RibbonSolver/
@@ -36,21 +44,19 @@ RibbonSolver/
 |
 ├── core/                  # Core solver module (UI-independent)
 │   ├── __init__.py
-│   ├── ribbon_solver.py   # Contains the RibbonSolver class
-│   └── math_utils.py      # Stores core algorithms, like the lerp function
+│   ├── ribbon_solver.py   # Contains the RibbonSolver class (uses ncca-ngl Vec2)
+│   └── math_utils.py      # Stores core algorithms (uses ncca-ngl Vec2)
 |
 └── ui/                    # All UI and drawing-related code
-│   ├── __init__.py
-│   ├── main_window.py     # The main window (PySide2), handles overall layout
-│   ├── opengl_widget.py   # The core OpenGL canvas (PyOpenGL)
-│   └── controls_widget.py # Panel containing controls like sliders
-|
+    ├── __init__.py
+    ├── main_window.py     # The main window (PySide6), handles overall layout
+    ├── opengl_widget.py   # The core OpenGL canvas (PyOpenGL + ncca-ngl)
+    └── controls_widget.py # Panel containing controls like sliders
+
 └── tests/
     ├── test_ui.py
     ├── test_ribbon_solver.py
     └── test_math_utils.py
-
-
 ```
 
 ## Some Markdown things.
