@@ -4,7 +4,7 @@ from .math_utils import lerp_2d
 
 class RibbonSolver:
 
-    def __init__(self, point_count: int, lerp_factor: float, initial_pos: Vec2 = None):
+    def __init__(self, point_count: int, lerp_factor: float, initial_pos: Vec2 | None = None):
         if initial_pos is None:
             initial_pos = Vec2(0.0, 0.0)
         
