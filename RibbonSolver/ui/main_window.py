@@ -1,5 +1,7 @@
-from PySide6.QtWidgets import QMainWindow, QLabel
+from PySide6.QtWidgets import QMainWindow
 import RibbonSolver.config as config
+from RibbonSolver.ui.opengl_widget import OpenGLWidget
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -7,6 +9,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Python 2D Ribbon Solver")
         self.resize(config.DEFAULT_WINDOW_WIDTH, config.DEFAULT_WINDOW_HEIGHT)
         
-        # Placeholder central widget
-        label = QLabel("Ribbon Solver Placeholder")
-        self.setCentralWidget(label)
+        # Create OpenGL widget for rendering
+        self.opengl_widget = OpenGLWidget(self)
+        self.setCentralWidget(self.opengl_widget)
+
