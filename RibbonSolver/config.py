@@ -1,15 +1,17 @@
-# Responsibility: Stores default values and "magic numbers" for the entire application.
+# Default parameters for ribbon simulation
 
-# --- Simulation Solver Settings ---
-# Corresponds to RibbonSolver's lerp_factor
+# Solver
 DEFAULT_LERP_FACTOR = 0.8
-# Corresponds to RibbonSolver's point_count
-DEFAULT_POINT_COUNT = 20
+DEFAULT_POINT_COUNT = 15
 
-# --- Application ui Settings ---
+# Window
 DEFAULT_WINDOW_WIDTH = 800
 DEFAULT_WINDOW_HEIGHT = 600
 
-# --- Animation Settings ---
-# Update frequency (16ms is approximately 60 FPS)
+# Animation loop (~60fps)
 UPDATE_TIMER_MS = 16
+
+# Physics
+GRAVITY = -0.004
+DAMPING = 0.85
+SEGMENT_LENGTH = 0.06

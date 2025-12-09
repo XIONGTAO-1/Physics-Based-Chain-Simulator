@@ -1,3 +1,8 @@
+# Logs
+*.log
+NGLDebug.log
+debug.log
+
 # Python
 __pycache__/
 *.py[cod]

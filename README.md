@@ -13,22 +13,29 @@ The system will use a lightweight, iterative solver to calculate the physics. Th
 **Technology Stack:**
 - Python 3.13
 - PySide6 for the UI framework
+- PyOpenGL for direct OpenGL rendering (glClear, glBegin, glVertex2f, etc.)
 - ncca-ngl library for Vec2 class and graphics utilities
 - pytest for Test-Driven Development (TDD)
+- QTimer for animation loop timing
 
 **Data Structure:** 
 
-My "ribbon" is represented as a Python list of `Vec2` objects from ncca-ngl, replacing the original tuple approach for better type safety and cleaner vector operations.
+My "ribbon" is represented as a Python list of `Vec2` objects from ncca-ngl, replacing the original tuple approach for better type safety and cleaner vector operations. Each point also has an associated velocity vector for physics simulation.
 
 **Core Logic - Two-step process on each frame:**
 
 1. **Driver:** The first point (P0) updates based on user input (mouse position, rotation, etc.)
 
-2. **Solver:** Loop through the rest of the chain. Each point (P1, P2, etc.) performs linear interpolation (lerp) from its current position towards the position of the point before it, using a configurable lerp factor.
+2. **Solver:** Loop through the rest of the chain. Each point applies:
+   - Gravity acceleration to velocity
+   - Damping factor for air resistance
+   - Distance constraints to maintain segment length between adjacent points
 
 **Drawing:** 
 
-The visualization will use OpenGL rendering through ncca-ngl to draw the chain by connecting all Vec2 points with lines.
+The visualization uses OpenGL rendering to draw the chain:
+- `GL_LINE_STRIP` connects all Vec2 points with lines
+- `GL_POINTS` renders individual nodes with a color gradient
 
 ## Initial problem statement
 
@@ -40,7 +47,7 @@ Here is the current file structure for the project:
 ```
 RibbonSolver/
 ├── main.py              # Main entry point of the application
-├── config.py            # Stores configurations, e.g., default ribbon length, default Lerp factor
+├── config.py            # Stores configurations, gravity, damping, segment length
 |
 ├── core/                  # Core solver module (UI-independent)
 │   ├── __init__.py

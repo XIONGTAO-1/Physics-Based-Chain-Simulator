@@ -1,4 +1,5 @@
 import pytest
+import math
 from ncca.ngl import Vec2
 from RibbonSolver.core.ribbon_solver import RibbonSolver
 
@@ -10,27 +11,29 @@ def test_solver_initialization():
 
 def test_solver_update_moves_head():
     solver = RibbonSolver(point_count=2, lerp_factor=0.5, initial_pos=Vec2(0, 0))
-    # Update with a new driver position
     solver.update(Vec2(10, 10))
     
     points = solver.get_points()
-    # The head (index 0) should move to the driver position immediately
     assert points[0].x == 10 and points[0].y == 10
 
 def test_solver_update_moves_tail():
     solver = RibbonSolver(point_count=2, lerp_factor=0.5, initial_pos=Vec2(0, 0))
-    # First update: head moves to (10, 0), tail should interpolate towards head's OLD position? 
-    # Or head's NEW position?
-    # Usually in these solvers:
-    # Head = driver
-    # Point[i] lerps towards Point[i-1]
     
-    solver.update(Vec2(10, 0))
+    # Run multiple updates to let constraint converge
+    for _ in range(100):
+        solver.update(Vec2(10, 0))
+    
     points = solver.get_points()
+    
     assert points[0].x == 10 and points[0].y == 0
-    # Tail (index 1) was at (0,0). Target is Head (index 0) which IS NOW (10,0).
-    # So Tail should lerp from (0,0) to (10,0) with factor 0.5 -> (5,0)
-    assert points[1].x == 5.0 and points[1].y == 0.0
+    
+    # After many iterations, tail should settle near constraint distance
+    dx = points[1].x - points[0].x
+    dy = points[1].y - points[0].y
+    distance = math.sqrt(dx * dx + dy * dy)
+    # Allow 1.5x segment length (soft constraint allows some stretch)
+    import RibbonSolver.config as config
+    assert distance <= config.SEGMENT_LENGTH * 1.5
 
 def test_set_point_count():
     solver = RibbonSolver(point_count=5, lerp_factor=0.5)
@@ -39,4 +42,3 @@ def test_set_point_count():
     
     solver.set_point_count(6)
     assert len(solver.get_points()) == 6
-
