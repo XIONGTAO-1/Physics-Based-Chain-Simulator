@@ -1,5 +1,9 @@
 # NIE XIONGTAO s5804815@bournemouth.ac.uk
 
+## Question
+If I want to add objects like triangles and squares to the OpenGL window and make the Ribbon collide with them, how should I proceed? Can the BBox in ncca.ngl help with this?
+
+
 ## Project Idea
 
 My project is to create a **Physics-Based Chain Simulator**.
