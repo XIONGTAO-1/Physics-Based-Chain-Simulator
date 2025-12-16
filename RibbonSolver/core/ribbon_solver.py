@@ -119,7 +119,7 @@ class RibbonSolver:
             self._apply_distance_constraint(i)
 
     def _apply_distance_constraint(self, index: int):
-        """Soft constraint with stretch tolerance. Corrects at 1.2x segment length."""
+        """Soft constraint with stretch tolerance. Corrects at threshold x segment length."""
         prev_point = self._points[index - 1]
         curr_point = self._points[index]
         
@@ -127,14 +127,14 @@ class RibbonSolver:
         dy = curr_point.y - prev_point.y
         distance = math.sqrt(dx * dx + dy * dy)
         
-        max_length = self._segment_length * 1.2
+        max_length = self._segment_length * config.CONSTRAINT_THRESHOLD
         
         if distance > max_length and distance > 0.0001:
             nx = dx / distance
             ny = dy / distance
             
             excess = distance - max_length
-            correction = excess * 0.7
+            correction = excess * config.POSITION_CORRECTION
             
             self._points[index] = Vec2(
                 curr_point.x - nx * correction,
@@ -147,8 +147,8 @@ class RibbonSolver:
             
             if radial_vel > 0:
                 self._velocities[index] = Vec2(
-                    vel.x - radial_vel * nx * 0.2,
-                    vel.y - radial_vel * ny * 0.2
+                    vel.x - radial_vel * nx * config.RADIAL_VELOCITY_REMOVAL,
+                    vel.y - radial_vel * ny * config.RADIAL_VELOCITY_REMOVAL
                 )
         
         # Kill tiny velocities
