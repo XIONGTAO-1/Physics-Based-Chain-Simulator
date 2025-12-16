@@ -17,8 +17,9 @@ The system will use a lightweight, iterative solver to calculate the physics. Th
 **Technology Stack:**
 - Python 3.13
 - PySide6 for the UI framework
-- PyOpenGL for direct OpenGL rendering (glClear, glBegin, glVertex2f, etc.)
+- PyOpenGL for Modern OpenGL Core Profile rendering (glClear, glEnable, etc.)
 - ncca-ngl library for Vec2 class and graphics utilities
+- NumPy for efficient vertex data handling
 - pytest for Test-Driven Development (TDD)
 - QTimer for animation loop timing
 
@@ -37,9 +38,11 @@ My "ribbon" is represented as a Python list of `Vec2` objects from ncca-ngl, rep
 
 **Drawing:** 
 
-The visualization uses OpenGL rendering to draw the chain:
-- `GL_LINE_STRIP` connects all Vec2 points with lines
-- `GL_POINTS` renders individual nodes with a color gradient
+The visualization uses **Modern OpenGL (Core Profile)** based rendering:
+- **Custom Shaders:** Uses GLSL 4.1 vertex and fragment shaders for rendering
+- **VAO/VBO:** Efficiently manages vertex data using `ncca.ngl.SimpleVAO` and `VertexData`
+- **Dynamic Updates:** Vertex data is updated every frame using `GL_DYNAMIC_DRAW` from numpy arrays
+- Draws both `GL_LINE_STRIP` (ribbon body) and `GL_POINTS` (nodes)
 
 ## Initial problem statement
 
@@ -57,6 +60,10 @@ RibbonSolver/
 │   ├── __init__.py
 │   ├── ribbon_solver.py   # Contains the RibbonSolver class (uses ncca-ngl Vec2)
 │   └── math_utils.py      # Stores core algorithms (uses ncca-ngl Vec2)
+|
+├── shaders/               # GLSL Shaders
+│   ├── ribbon_vertex.glsl
+│   └── ribbon_fragment.glsl
 |
 └── ui/                    # All UI and drawing-related code
     ├── __init__.py
