@@ -1,8 +1,4 @@
-"""
-OpenGL widget for ribbon rendering.
-Uses VAOFactory pattern.
-
-"""
+"""OpenGL widget for ribbon rendering."""
 
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
 from PySide6.QtCore import QTimer
@@ -17,14 +13,10 @@ import RibbonSolver.config as config
 
 
 class OpenGLWidget(QOpenGLWidget):
-    """
-    OpenGL rendering widget for visualizing the ribbon solver.
-    Uses modern Core Profile OpenGL with VAOFactory pattern.
-    """
+    """Widget that draws the ribbon animation."""
 
     def __init__(self, parent=None):
         """Initialize the widget with solver and mouse tracking."""
-        # Note: OpenGL Core Profile is set in main.py before QApplication
         super().__init__(parent)
         
         # Initialize the ribbon solver with default configuration
@@ -49,10 +41,7 @@ class OpenGLWidget(QOpenGLWidget):
         self.timer.start(config.UPDATE_TIMER_MS)
 
     def initializeGL(self):
-        """
-        Initialize OpenGL context, shaders, and VAOs.
-        Called once when the widget is first shown.
-        """
+        """Initialize OpenGL context, shaders, and VAOs."""
         # Set the clear color (background)
         GL.glClearColor(0.1, 0.1, 0.15, 1.0)
         
@@ -64,15 +53,13 @@ class OpenGLWidget(QOpenGLWidget):
         shader_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "shaders")
         vert_path = os.path.join(shader_dir, "Vertex.glsl")
         frag_path = os.path.join(shader_dir, "Fragment.glsl")
-        
         ShaderLib.load_shader("RibbonShader", vert_path, frag_path)
         
-        # Create VAOs using VAOFactory (NCCA Lab pattern)
-        # VAOType.SIMPLE creates a single-buffer VAO
+        # Create VAOs using VAOFactory
         self.line_vao = VAOFactory.create_vao(VAOType.SIMPLE, GL.GL_LINE_STRIP)
         self.point_vao = VAOFactory.create_vao(VAOType.SIMPLE, GL.GL_POINTS)
         
-        # Initialize with empty data using context manager
+        # Initialize with empty data
         with self.line_vao as vao:
             data = VertexData(data=np.array([], dtype=np.float32), size=0)
             vao.set_data(data)
@@ -84,31 +71,23 @@ class OpenGLWidget(QOpenGLWidget):
         self.shader_initialized = True
 
     def resizeGL(self, width: int, height: int):
-        """
-        Handle widget resize events.
-        Updates the OpenGL viewport.
-        """
+        """Handle widget resize events."""
         GL.glViewport(0, 0, width, height)
 
     def paintGL(self):
-        """
-        Render the ribbon visualization using modern OpenGL.
-        Uses VAOFactory pattern with context manager.
-        """
-        # Clear the screen
+        """Render the ribbon visualization."""
         GL.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT)
         
         if not self.shader_initialized:
             return
         
         # Get current ribbon points from solver
-        points = self.solver.get_points()
+        points = self.solver.points
         
         if len(points) < 2:
             return
         
         # Convert Vec2 list to numpy float32 array
-        # Format: [x1, y1, z1, x2, y2, z2, ...] (z=0 for 2D)
         vertex_array = np.array(
             [[p.x, p.y, 0.0] for p in points],
             dtype=np.float32
@@ -117,78 +96,55 @@ class OpenGLWidget(QOpenGLWidget):
         # Use the ribbon shader
         ShaderLib.use("RibbonShader")
         
-        # Set MVP matrix (identity for 2D, coordinates already in [-1,1])
-        mvp = Mat4()  # Identity matrix
+        # Set MVP matrix (identity for 2D)
+        mvp = Mat4()
         ShaderLib.set_uniform("MVP", mvp)
         
-        # Draw the ribbon as connected line segments (cyan color)
+        # Draw lines (cyan color)
         ShaderLib.set_uniform("Colour", 0.3, 0.8, 1.0, 1.0)
-        
-        # Draw lines using context manager pattern (NCCA Lab standard)
         with self.line_vao as vao:
-            # Create VertexData with the vertex array
             data = VertexData(data=vertex_array, size=3, mode=GL.GL_DYNAMIC_DRAW)
             vao.set_data(data)
-            # Set vertex attribute pointer: location 0, 3 floats per vertex
             vao.set_vertex_attribute_pointer(0, 3, GL.GL_FLOAT, 0, 0)
             vao.set_num_indices(len(points))
             vao.draw()
         
-        # Draw points with orange color
+        # Draw points (orange color)
         ShaderLib.set_uniform("Colour", 1.0, 0.5, 0.2, 1.0)
-        
         with self.point_vao as vao:
-            # Create VertexData with the vertex array
             data = VertexData(data=vertex_array, size=3, mode=GL.GL_DYNAMIC_DRAW)
             vao.set_data(data)
-            # Set vertex attribute pointer: location 0, 3 floats per vertex
             vao.set_vertex_attribute_pointer(0, 3, GL.GL_FLOAT, 0, 0)
             vao.set_num_indices(len(points))
             vao.draw()
         
-        # Deactivate shader
         ShaderLib.use(None)
 
     def mouseMoveEvent(self, event: QMouseEvent):
-        """
-        Handle mouse movement to drive the ribbon's head position.
-        Converts window coordinates to normalized OpenGL coordinates.
-        """
-        # Get widget dimensions
+        """Convert mouse position to OpenGL coordinates [-1, 1]."""
         width = self.width()
         height = self.height()
         
         if width == 0 or height == 0:
             return
         
-        # Convert mouse position from window coordinates to normalized [-1, 1] range
         x = (float(event.position().x()) / width) * 2.0 - 1.0
         y = 1.0 - (float(event.position().y()) / height) * 2.0
-        
-        # Update mouse position (no aspect ratio correction since MVP is identity)
         self.mouse_pos = Vec2(x, y)
 
     def update_simulation(self):
-        """
-        Update the solver with the current mouse position.
-        Called by the timer at regular intervals.
-        """
-        # Update solver with current mouse position (driver)
+        """Run physics step and refresh display."""
         self.solver.update(self.mouse_pos)
-        
-        # Trigger a repaint
         self.update()
 
-    def set_lerp_factor(self, factor: float):
-        """
-        Update the lerp factor (controls smoothness/stiffness).
-        Can be called from UI controls like sliders.
-        """
-        self.solver.set_lerp_factor(factor)
+    def set_stiffness(self, stiffness: float):
+        self.solver.constraint_threshold = stiffness
+
+    def set_damping(self, damping: float):
+        self.solver.damping = damping
+
+    def set_gravity(self, gravity: float):
+        self.solver.gravity = gravity
 
     def set_point_count(self, count: int):
-        """
-        Update the number of points in the ribbon.
-        Can be called from UI controls like spinboxes.
-        """
-        self.solver.set_point_count(count)
+        self.solver.point_count = count
