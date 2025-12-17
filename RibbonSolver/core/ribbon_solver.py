@@ -22,8 +22,8 @@ class RibbonSolver:
         self._gravity = config.GRAVITY
         self._damping = config.DAMPING
         self._segment_length = config.SEGMENT_LENGTH
+        self._constraint_threshold = config.CONSTRAINT_THRESHOLD
 
-    
     @property
     def points(self) -> list[Vec2]:
         return self._points
@@ -38,17 +38,20 @@ class RibbonSolver:
     
     @point_count.setter
     def point_count(self, count: int):
+        """Change number of points. Adds or removes from the end."""
         count = max(2, count)
 
         if count == self._point_count:
             return
 
         if count > self._point_count:
+            # Add new points at the last position
             last_pos = self._points[-1]
             diff = count - self._point_count
             self._points.extend([Vec2(last_pos.x, last_pos.y) for _ in range(diff)])
             self._velocities.extend([Vec2(0.0, 0.0) for _ in range(diff)])
         else:
+            # Remove extra points
             self._points = self._points[:count]
             self._velocities = self._velocities[:count]
 
@@ -76,6 +79,7 @@ class RibbonSolver:
     
     @damping.setter
     def damping(self, value: float):
+        """Damping 0-1. Higher = more bouncy, lower = more stiff."""
         self._damping = max(0.0, min(value, 1.0))
     
     @property
@@ -86,30 +90,39 @@ class RibbonSolver:
     def segment_length(self, length: float):
         self._segment_length = max(0.01, length)
 
+    @property
+    def constraint_threshold(self) -> float:
+        return self._constraint_threshold
     
+    @constraint_threshold.setter
+    def constraint_threshold(self, value: float):
+        """Higher = more stretchy, lower = stiffer."""
+        self._constraint_threshold = max(1.0, value)
+
     def update(self, driver_pos: Vec2):
-        """Main simulation step. Head follows driver, rest simulates physics."""
+        """Main physics step. Run this every frame."""
         if not self._points:
             return
 
-        # Head = driver position
+        # First point follows the mouse
         self._points[0] = Vec2(driver_pos.x, driver_pos.y)
         self._velocities[0] = Vec2(0.0, 0.0)
 
+        # Other points simulate physics
         for i in range(1, self._point_count):
-            # Gravity
-            self._velocities[i] = Vec2(
-                self._velocities[i].x,
-                self._velocities[i].y + self._gravity
-            )
-            
-            # Damping
+            # Apply damping first
             self._velocities[i] = Vec2(
                 self._velocities[i].x * self._damping,
                 self._velocities[i].y * self._damping
             )
             
-            # Integrate position
+            # Then add gravity
+            self._velocities[i] = Vec2(
+                self._velocities[i].x,
+                self._velocities[i].y + self._gravity
+            )
+            
+            # Move the point
             self._points[i] = Vec2(
                 self._points[i].x + self._velocities[i].x,
                 self._points[i].y + self._velocities[i].y
@@ -127,12 +140,14 @@ class RibbonSolver:
         dy = curr_point.y - prev_point.y
         distance = math.sqrt(dx * dx + dy * dy)
         
-        max_length = self._segment_length * config.CONSTRAINT_THRESHOLD
+        max_length = self._segment_length * self._constraint_threshold
         
         if distance > max_length and distance > 0.0001:
+            # Calculate direction
             nx = dx / distance
             ny = dy / distance
             
+            # Pull back
             excess = distance - max_length
             correction = excess * config.POSITION_CORRECTION
             
@@ -141,7 +156,7 @@ class RibbonSolver:
                 curr_point.y - ny * correction
             )
             
-            # Reduce radial velocity to prevent oscillation
+            # Reduce velocity to stop bouncing
             vel = self._velocities[index]
             radial_vel = vel.x * nx + vel.y * ny
             
@@ -156,21 +171,3 @@ class RibbonSolver:
         speed = math.sqrt(vel.x * vel.x + vel.y * vel.y)
         if speed < 0.0001:
             self._velocities[index] = Vec2(0.0, 0.0)
-
-    def get_points(self) -> list[Vec2]:
-        return self._points
-
-    def set_lerp_factor(self, factor: float):
-        self.lerp_factor = factor
-
-    def set_point_count(self, count: int):
-        self.point_count = count
-    
-    def set_gravity(self, gravity: float):
-        self.gravity = gravity
-    
-    def set_damping(self, damping: float):
-        self.damping = damping
-    
-    def set_segment_length(self, length: float):
-        self.segment_length = length

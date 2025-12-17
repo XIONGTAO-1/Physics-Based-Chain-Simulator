@@ -1,16 +1,20 @@
 #!/usr/bin/env -S uv run --script
 
+"""
+Entry point for Ribbon Solver application.
+Sets up OpenGL and creates the main window.
+"""
+
 import sys
 import os
-# Add project root to sys.path to allow absolute imports
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QSurfaceFormat
 
 from ui.main_window import MainWindow
-
 import config
+
 
 if __name__ == "__main__":
     # IMPORTANT: Set OpenGL Core Profile BEFORE creating QApplication

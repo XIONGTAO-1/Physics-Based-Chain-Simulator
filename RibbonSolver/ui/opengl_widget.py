@@ -1,9 +1,3 @@
-"""
-OpenGL widget for ribbon rendering.
-Uses VAOFactory pattern.
-
-"""
-
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QMouseEvent
@@ -17,10 +11,7 @@ import RibbonSolver.config as config
 
 
 class OpenGLWidget(QOpenGLWidget):
-    """
-    OpenGL rendering widget for visualizing the ribbon solver.
-    Uses modern Core Profile OpenGL with VAOFactory pattern.
-    """
+    """Widget that draws the ribbon animation."""
 
     def __init__(self, parent=None):
         """Initialize the widget with solver and mouse tracking."""
@@ -64,7 +55,6 @@ class OpenGLWidget(QOpenGLWidget):
         shader_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "shaders")
         vert_path = os.path.join(shader_dir, "Vertex.glsl")
         frag_path = os.path.join(shader_dir, "Fragment.glsl")
-        
         ShaderLib.load_shader("RibbonShader", vert_path, frag_path)
         
         # Create VAOs using VAOFactory (NCCA Lab pattern)
@@ -126,22 +116,17 @@ class OpenGLWidget(QOpenGLWidget):
         
         # Draw lines using context manager pattern (NCCA Lab standard)
         with self.line_vao as vao:
-            # Create VertexData with the vertex array
             data = VertexData(data=vertex_array, size=3, mode=GL.GL_DYNAMIC_DRAW)
             vao.set_data(data)
-            # Set vertex attribute pointer: location 0, 3 floats per vertex
             vao.set_vertex_attribute_pointer(0, 3, GL.GL_FLOAT, 0, 0)
             vao.set_num_indices(len(points))
             vao.draw()
         
         # Draw points with orange color
         ShaderLib.set_uniform("Colour", 1.0, 0.5, 0.2, 1.0)
-        
         with self.point_vao as vao:
-            # Create VertexData with the vertex array
             data = VertexData(data=vertex_array, size=3, mode=GL.GL_DYNAMIC_DRAW)
             vao.set_data(data)
-            # Set vertex attribute pointer: location 0, 3 floats per vertex
             vao.set_vertex_attribute_pointer(0, 3, GL.GL_FLOAT, 0, 0)
             vao.set_num_indices(len(points))
             vao.draw()
@@ -164,31 +149,21 @@ class OpenGLWidget(QOpenGLWidget):
         # Convert mouse position from window coordinates to normalized [-1, 1] range
         x = (float(event.position().x()) / width) * 2.0 - 1.0
         y = 1.0 - (float(event.position().y()) / height) * 2.0
-        
-        # Update mouse position (no aspect ratio correction since MVP is identity)
         self.mouse_pos = Vec2(x, y)
 
     def update_simulation(self):
-        """
-        Update the solver with the current mouse position.
-        Called by the timer at regular intervals.
-        """
-        # Update solver with current mouse position (driver)
+        """Run physics step and refresh display."""
         self.solver.update(self.mouse_pos)
-        
-        # Trigger a repaint
         self.update()
 
-    def set_lerp_factor(self, factor: float):
-        """
-        Update the lerp factor (controls smoothness/stiffness).
-        Can be called from UI controls like sliders.
-        """
-        self.solver.set_lerp_factor(factor)
+    def set_stiffness(self, stiffness: float):
+        self.solver.constraint_threshold = stiffness
+
+    def set_damping(self, damping: float):
+        self.solver.damping = damping
+
+    def set_gravity(self, gravity: float):
+        self.solver.gravity = gravity
 
     def set_point_count(self, count: int):
-        """
-        Update the number of points in the ribbon.
-        Can be called from UI controls like spinboxes.
-        """
-        self.solver.set_point_count(count)
+        self.solver.point_count = count
