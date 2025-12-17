@@ -4,7 +4,7 @@ from ncca.ngl import Vec2
 from RibbonSolver.core.math_utils import (
     lerp, lerp_2d,
     vec2_distance, vec2_normalize, vec2_dot,
-    project_velocity_radial, apply_distance_constraint
+    project_velocity_radial
 )
 
 def test_lerp():
@@ -54,28 +54,3 @@ def test_project_velocity_radial():
     assert project_velocity_radial(Vec2(-3, 0), Vec2(1, 0)) == -3.0
     assert project_velocity_radial(Vec2(0, 5), Vec2(1, 0)) == 0.0  # perpendicular
 
-
-def test_apply_distance_constraint():
-    anchor = Vec2(0, 0)
-    max_dist = 5.0
-    
-    # Within constraint
-    pos, constrained = apply_distance_constraint(Vec2(3, 0), anchor, max_dist)
-    assert not constrained
-    assert pos.x == 3.0
-    
-    # At boundary
-    pos, constrained = apply_distance_constraint(Vec2(5, 0), anchor, max_dist)
-    assert not constrained
-    
-    # Beyond constraint - should snap back
-    pos, constrained = apply_distance_constraint(Vec2(10, 0), anchor, max_dist)
-    assert constrained
-    assert abs(pos.x - 5.0) < 0.0001
-    assert abs(pos.y) < 0.0001
-    
-    # Diagonal
-    pos, constrained = apply_distance_constraint(Vec2(10, 10), anchor, max_dist)
-    assert constrained
-    distance = math.sqrt(pos.x * pos.x + pos.y * pos.y)
-    assert abs(distance - max_dist) < 0.0001

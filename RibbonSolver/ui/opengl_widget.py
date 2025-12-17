@@ -99,22 +99,24 @@ class OpenGLWidget(QOpenGLWidget):
         mvp = Mat4()
         ShaderLib.set_uniform("MVP", mvp)
         
+        # Create vertex data once, reuse for both draws
+        vertex_data = VertexData(data=vertex_array, size=3, mode=GL.GL_DYNAMIC_DRAW)
+        num_points = len(points)
+        
         # Draw lines (cyan color)
         ShaderLib.set_uniform("Colour", 0.3, 0.8, 1.0, 1.0)
         with self.line_vao as vao:
-            data = VertexData(data=vertex_array, size=3, mode=GL.GL_DYNAMIC_DRAW)
-            vao.set_data(data)
+            vao.set_data(vertex_data)
             vao.set_vertex_attribute_pointer(0, 3, GL.GL_FLOAT, 0, 0)
-            vao.set_num_indices(len(points))
+            vao.set_num_indices(num_points)
             vao.draw()
         
         # Draw points (orange color)
         ShaderLib.set_uniform("Colour", 1.0, 0.5, 0.2, 1.0)
         with self.point_vao as vao:
-            data = VertexData(data=vertex_array, size=3, mode=GL.GL_DYNAMIC_DRAW)
-            vao.set_data(data)
+            vao.set_data(vertex_data)
             vao.set_vertex_attribute_pointer(0, 3, GL.GL_FLOAT, 0, 0)
-            vao.set_num_indices(len(points))
+            vao.set_num_indices(num_points)
             vao.draw()
         
         ShaderLib.use(None)
