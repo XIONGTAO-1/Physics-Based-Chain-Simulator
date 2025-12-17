@@ -22,7 +22,6 @@ class OpenGLWidget(QOpenGLWidget):
         # Initialize the ribbon solver with default configuration
         self.solver = RibbonSolver(
             point_count=config.DEFAULT_POINT_COUNT,
-            lerp_factor=config.DEFAULT_LERP_FACTOR,
             initial_pos=Vec2(0.0, 0.0)
         )
         

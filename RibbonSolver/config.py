@@ -1,7 +1,6 @@
 # Default parameters for ribbon simulation
 
 # Solver
-DEFAULT_LERP_FACTOR = 0.8
 DEFAULT_POINT_COUNT = 15
 
 # Window

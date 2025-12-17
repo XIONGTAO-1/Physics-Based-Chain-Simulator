@@ -4,20 +4,20 @@ from ncca.ngl import Vec2
 from RibbonSolver.core.ribbon_solver import RibbonSolver
 
 def test_solver_initialization():
-    solver = RibbonSolver(point_count=5, lerp_factor=0.5, initial_pos=Vec2(10, 10))
+    solver = RibbonSolver(point_count=5, initial_pos=Vec2(10, 10))
     assert len(solver.points) == 5
     assert solver.points[0].x == 10 and solver.points[0].y == 10
     assert solver.points[-1].x == 10 and solver.points[-1].y == 10
 
 def test_solver_update_moves_head():
-    solver = RibbonSolver(point_count=2, lerp_factor=0.5, initial_pos=Vec2(0, 0))
+    solver = RibbonSolver(point_count=2, initial_pos=Vec2(0, 0))
     solver.update(Vec2(10, 10))
     
     points = solver.points
     assert points[0].x == 10 and points[0].y == 10
 
 def test_solver_update_moves_tail():
-    solver = RibbonSolver(point_count=2, lerp_factor=0.5, initial_pos=Vec2(0, 0))
+    solver = RibbonSolver(point_count=2, initial_pos=Vec2(0, 0))
     
     # Run multiple updates to let constraint converge
     for _ in range(100):
@@ -36,7 +36,7 @@ def test_solver_update_moves_tail():
     assert distance <= config.SEGMENT_LENGTH * 1.5
 
 def test_set_point_count():
-    solver = RibbonSolver(point_count=5, lerp_factor=0.5)
+    solver = RibbonSolver(point_count=5)
     solver.point_count = 3
     assert len(solver.points) == 3
     

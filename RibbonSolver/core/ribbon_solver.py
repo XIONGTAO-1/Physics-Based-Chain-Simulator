@@ -2,19 +2,17 @@
 
 from ncca.ngl import Vec2
 import RibbonSolver.config as config
-from .math_utils import vec2_distance, vec2_normalize, project_velocity_radial, apply_distance_constraint
 import math
 
 
 class RibbonSolver:
     """Head follows mouse, tail points simulate physics."""
 
-    def __init__(self, point_count: int, lerp_factor: float, initial_pos: Vec2 | None = None):
+    def __init__(self, point_count: int, initial_pos: Vec2 | None = None):
         if initial_pos is None:
             initial_pos = Vec2(0.0, 0.0)
         
-        print(f"Solver created: point_count={point_count}, lerp_factor={lerp_factor}")
-        self._lerp_factor = lerp_factor
+        print(f"Solver created: point_count={point_count}")
         self._point_count = point_count
         self._points = [Vec2(initial_pos.x, initial_pos.y) for _ in range(point_count)]
         self._velocities = [Vec2(0.0, 0.0) for _ in range(point_count)]
@@ -55,14 +53,6 @@ class RibbonSolver:
             self._velocities = self._velocities[:count]
 
         self._point_count = count
-    
-    @property
-    def lerp_factor(self) -> float:
-        return self._lerp_factor
-    
-    @lerp_factor.setter
-    def lerp_factor(self, factor: float):
-        self._lerp_factor = max(0.0, min(factor, 1.0))
     
     @property
     def gravity(self) -> float:
