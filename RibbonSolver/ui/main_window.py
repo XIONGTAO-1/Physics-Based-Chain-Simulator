@@ -31,3 +31,4 @@ class MainWindow(QMainWindow):
         self.controls.damping_changed.connect(self.opengl_widget.set_damping)
         self.controls.gravity_changed.connect(self.opengl_widget.set_gravity)
         self.controls.point_count_changed.connect(self.opengl_widget.set_point_count)
+        self.controls.point_size_changed.connect(self.opengl_widget.set_point_size)

@@ -16,6 +16,7 @@ class ControlsWidget(QWidget):
     damping_changed = Signal(float)
     gravity_changed = Signal(float)
     point_count_changed = Signal(int)
+    point_size_changed = Signal(float)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -42,6 +43,7 @@ class ControlsWidget(QWidget):
         self.ui.damping_spinbox.valueChanged.connect(self._on_damping_changed)
         self.ui.gravity_spinbox.valueChanged.connect(self._on_gravity_changed)
         self.ui.count_spin.valueChanged.connect(self._on_count_changed)
+        self.ui.pointsize_spinbox.valueChanged.connect(self._on_pointsize_changed)
 
     def _on_stiffness_changed(self, value: float):
         """Stiffness 1.0-3.0: lower = stiffer, higher = more stretchy."""
@@ -52,10 +54,14 @@ class ControlsWidget(QWidget):
         self.damping_changed.emit(value)
 
     def _on_gravity_changed(self, value: float):
-        """Spinbox -1 to 1, emit -0.01 to 0.01."""
-        gravity = value / 100.0
+        """Spinbox -1 to 1, emit -0.1 to 0.1 (scaled by /10)."""
+        gravity = value / 10.0
         self.gravity_changed.emit(gravity)
 
     def _on_count_changed(self, value: int):
         """Send new point count."""
         self.point_count_changed.emit(value)
+
+    def _on_pointsize_changed(self, value: float):
+        """Send new point size."""
+        self.point_size_changed.emit(value)

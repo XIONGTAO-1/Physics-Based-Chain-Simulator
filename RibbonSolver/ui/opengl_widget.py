@@ -33,6 +33,7 @@ class OpenGLWidget(QOpenGLWidget):
         self.line_vao = None
         self.point_vao = None
         self.shader_initialized = False
+        self.point_size = 8.0  # default point size
         
         # Setup update timer for animation
         self.timer = QTimer(self)
@@ -47,6 +48,9 @@ class OpenGLWidget(QOpenGLWidget):
         # Enable blending for smooth lines
         GL.glEnable(GL.GL_BLEND)
         GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
+        
+        # Enable shader-controlled point size
+        GL.glEnable(GL.GL_PROGRAM_POINT_SIZE)
         
         # Load custom ribbon shader from project shaders folder
         shader_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "shaders")
@@ -113,6 +117,7 @@ class OpenGLWidget(QOpenGLWidget):
         
         # Draw points (orange color)
         ShaderLib.set_uniform("Colour", 1.0, 0.5, 0.2, 1.0)
+        ShaderLib.set_uniform("PointSize", self.point_size)
         with self.point_vao as vao:
             vao.set_data(vertex_data)
             vao.set_vertex_attribute_pointer(0, 3, GL.GL_FLOAT, 0, 0)
@@ -149,3 +154,6 @@ class OpenGLWidget(QOpenGLWidget):
 
     def set_point_count(self, count: int):
         self.solver.point_count = count
+
+    def set_point_size(self, size: float):
+        self.point_size = size
