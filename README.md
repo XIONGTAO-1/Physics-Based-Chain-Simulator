@@ -1,8 +1,5 @@
 # NIE XIONGTAO s5804815@bournemouth.ac.uk
 
-## Question
-If I want to add objects like triangles and squares to the OpenGL window and make the Ribbon collide with them, how should I proceed? Can the BBox in ncca.ngl help with this?
-
 
 ## Project Idea
 
@@ -77,22 +74,4 @@ RibbonSolver/
     └── test_math_utils.py
 ```
 
-## Some Markdown things.
 
-Lists
-
-1. item
-
-A table is done in ascii
-
-
-| thing | Value 1 | value2|
-
-
-code uses``` to escape code blocks
-
-```python
-def function():
-    return"function"
-```
-image use ![](path to image)
